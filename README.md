@@ -1,6 +1,15 @@
-# Artificial Intelligence Assignments
+# Artificial Intelligence – Project 1
 
-This repository contains four assignments for the Artificial Intelligence course. Each assignment includes a Python implementation, tests, and a README file with more details.
+**University of Prishtina**  
+Faculty of Electrical and Computer Engineering  
+Computer and Software Engineering – Master's Program  
+Academic Year: 2026/2027
+
+## Project Overview
+
+This repository contains Project 1 for the Artificial Intelligence course.
+
+The project includes four assignments focused on search algorithms, backtracking, and constraint satisfaction problems.
 
 ## Project Structure
 
@@ -29,14 +38,10 @@ Uses IDDFS with Backtracking to generate valid Latin Squares.
 
 **Assignment 4 – Search Trees**
 
-Uses BFS to explore three problems: 8-Puzzle, Missionaries and Cannibals, and Rotating Workforce Scheduling.
+Uses BFS to explore the 8-Puzzle, Missionaries and Cannibals, and Rotating Workforce Scheduling problems.
 
-## How to Run
+## Implementation and Testing
 
-All assignments are implemented in Python.
+All assignments are implemented in Python and include automated tests using the `unittest` framework.
 
-Open the corresponding assignment folder and follow the instructions in its `README.md` file to run the program and tests.
-
-## Testing
-
-Each assignment includes automated tests using Python's `unittest` framework.
+Each assignment folder contains its own `README.md` with the problem description, algorithm, results, and execution instructions.
