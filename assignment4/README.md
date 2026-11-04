@@ -2,149 +2,317 @@
 
 ## Problem Description
 
-This assignment focuses on building search trees for three problems:
+This assignment focuses on constructing search trees for three problems:
 
 1. **8-Puzzle**
 2. **Missionaries and Cannibals**
 3. **Rotating Workforce Scheduling**
 
-The goal is to represent possible states and transitions between them using search trees.
+The main objective is to represent the initial state, possible transitions, and goal states using search trees.
 
-We use **Breadth-First Search (BFS)** to explore states level by level.
+Breadth-First Search (BFS) is used as the search approach. It explores states level by level and avoids repeatedly expanding previously discovered states.
+
+The following sections explain the problem representations and the manually constructed search tree diagrams.
+
+---
 
 ## 1. 8-Puzzle
 
+### Problem Description
+
+The 8-Puzzle consists of a 3×3 grid containing eight numbered tiles and one empty space.
+
+The objective is to rearrange the tiles into the goal configuration by moving the empty space up, down, left, or right.
+
 ### Problem Representation
 
-The 8-Puzzle consists of a 3×3 grid with 8 numbered tiles and one empty space.
+- **Variables:** Positions of the eight numbered tiles and the empty space.
+- **Domain:** Nine positions in the 3×3 grid.
+- **Constraints:**
+  - Each numbered tile appears exactly once.
+  - Only adjacent tiles can swap positions with the empty space.
+  - Movements must remain inside the grid.
+- **Objective Function:** Reach the goal configuration using the minimum number of moves.
+- **Search Space (Landscape):** All reachable configurations of the puzzle, where each valid movement produces another state.
 
-**Variables:** The positions of the 8 tiles and the empty space.
+### Initial State
 
-**Domain:** The 9 positions in the grid.
+```text
+1 2 3
+4 _ 6
+7 5 8
+```
 
-**Constraints:**
-- Each tile appears exactly once.
-- Only the empty space can be moved by swapping it with an adjacent tile.
-- Moves must stay inside the grid.
+### Goal State
 
-**Objective Function:** Reach the goal arrangement using the minimum number of moves.
+```text
+1 2 3
+4 5 6
+7 8 _
+```
 
-**Search Space (Landscape):** Each valid arrangement of the tiles represents a state. The empty space can move up, down, left, or right when the move is valid.
+### Search Tree Visualization
 
-### Algorithm
+The search tree starts with the initial configuration, where the empty space is located in the center of the grid.
 
-BFS explores the possible states level by level. It uses a queue and avoids visiting the same state more than once.
+Since the empty space is in the center, four movements are possible: Up, Down, Left, and Right.
 
-The search tree is generated up to a specified depth.
+Each movement creates a new child node representing a different puzzle configuration.
+
+The diagram illustrates the first level of possible movements and continues along the branch that leads toward the goal configuration.
+
+Moving the empty space down produces the state:
+
+```text
+1 2 3
+4 5 6
+7 _ 8
+```
+
+Moving it right from this state reaches the goal:
+
+```text
+1 2 3
+4 5 6
+7 8 _
+```
+
+[View 8-Puzzle Search Tree](1.pdf)
 
 ### Results
 
-- Initial state: `123/456/7_8`
+- Initial state: `123/4_6/758`
 - Goal state: `123/456/78_`
-- Explored states: **9**
-- Search depth: **2**
-- The goal can be reached with one move to the right.
+- Shortest solution: **2 moves**
+- Solution path: **Down → Right**
+- Goal depth: **2**
+
+The diagram demonstrates how valid movements generate new puzzle states and how the goal can be reached through a sequence of transitions.
+
+---
 
 ## 2. Missionaries and Cannibals
 
+### Problem Description
+
+Three missionaries and three cannibals must cross a river using a boat that can carry one or two people at a time.
+
+The objective is to transport everyone safely from the left bank to the right bank.
+
+The main restriction is that cannibals cannot outnumber missionaries on either bank when missionaries are present.
+
 ### Problem Representation
 
-Three missionaries and three cannibals must cross a river using a boat that can carry one or two people.
+- **Variables:** Number of missionaries and cannibals on the left bank and the boat position.
+- **Domain:** Missionary and cannibal counts from 0 to 3, with the boat positioned on the left or right bank.
+- **Constraints:**
+  - The boat carries one or two people.
+  - The boat cannot cross the river empty.
+  - Cannibals cannot outnumber missionaries on either bank when missionaries are present.
+  - Only people on the same bank as the boat can board it.
+- **Objective Function:** Transport everyone safely using the minimum number of crossings.
+- **Search Space (Landscape):** Valid combinations of missionaries, cannibals, and boat positions, connected by possible crossings.
 
-**Variables:** Number of missionaries and cannibals on the starting bank, and the boat position.
+### State Representation
 
-**Domain:** Missionary and cannibal counts from 0 to 3, and boat position 0 or 1.
+Each state is represented as:
 
-**Constraints:**
-- The boat carries one or two people.
-- Cannibals cannot outnumber missionaries on either bank when missionaries are present.
-- The number of people must remain valid.
+`(M, C, B)`
 
-**Objective Function:** Move everyone to the opposite bank using the minimum number of crossings.
+Where:
 
-**Search Space (Landscape):** Each state represents the number of people on the starting bank and the boat position. Transitions represent possible boat crossings.
+- `M` = Number of missionaries on the left bank.
+- `C` = Number of cannibals on the left bank.
+- `B` = Boat position (`L` = Left, `R` = Right).
 
-### Algorithm
+### Initial State
 
-BFS explores valid crossings and avoids repeated states.
+`(3, 3, L)`
 
-It also finds the shortest solution path.
+All three missionaries, three cannibals, and the boat are on the left bank.
+
+### Goal State
+
+`(0, 0, R)`
+
+All missionaries and cannibals have crossed to the right bank.
+
+### Search Tree Visualization
+
+The search tree begins with the initial state `(3, 3, L)`.
+
+From this state, three valid first crossings are possible:
+
+- One cannibal crosses: `(3, 2, R)`
+- Two cannibals cross: `(3, 1, R)`
+- One missionary and one cannibal cross: `(2, 2, R)`
+
+The diagram then follows a valid solution path through the middle branch, starting with two cannibals crossing the river.
+
+At each step, the boat changes sides and the number of missionaries and cannibals on the left bank is updated.
+
+The solution requires some people to return with the boat so that the remaining people can cross safely.
+
+The diagram also shows an alternative state near the end of the solution.
+
+[View Missionaries and Cannibals Search Tree](2.pdf)
+
+### Solution Path
+
+| Step | Boat Movement | State |
+|---|---|---|
+| 0 | Initial State | (3,3,L) |
+| 1 | 2C → | (3,1,R) |
+| 2 | 1C ← | (3,2,L) |
+| 3 | 2C → | (3,0,R) |
+| 4 | 1C ← | (3,1,L) |
+| 5 | 2M → | (1,1,R) |
+| 6 | 1M + 1C ← | (2,2,L) |
+| 7 | 2M → | (0,2,R) |
+| 8 | 1C ← | (0,3,L) |
+| 9 | 2C → | (0,1,R) |
+| 10 | 1M ← | (1,1,L) |
+| 11 | 1M + 1C → | (0,0,R) |
 
 ### Results
 
-- Initial state: `(3, 3, 0)`
-- Goal state: `(0, 0, 1)`
-- Explored states: **16**
+- Initial state: `(3,3,L)`
+- Goal state: `(0,0,R)`
 - Shortest solution: **11 crossings**
+- All crossings in the selected solution satisfy the safety constraints.
+
+The diagram illustrates one shortest solution path, together with selected alternative states. It is a simplified representation rather than the complete BFS search tree.
+
+---
 
 ## 3. Rotating Workforce Scheduling
 
+### Problem Description
+
+Rotating Workforce Scheduling involves assigning employees to work on different days while respecting scheduling constraints.
+
+For this example, we use:
+
+- **3 employees:** A, B, C
+- **3 working days**
+- **1 employee assigned per day**
+
+The objective is to create a schedule where each employee is assigned exactly once during the three-day period.
+
 ### Problem Representation
 
-The problem consists of assigning employees to work shifts over several days.
+- **Variables:** Employee assigned to each working day.
+- **Domain:** Employees A, B, and C.
+- **Constraints:**
+  - Each day must have exactly one assigned employee.
+  - Each employee must be assigned exactly once.
+  - An employee cannot be assigned to multiple days.
+- **Objective Function:** Construct a complete schedule that satisfies all assignment constraints.
+- **Search Space (Landscape):** All possible partial schedules created by assigning available employees to the next day.
 
-In our example, we have:
+### Initial State
 
-- 3 employees: A, B, C
-- 3 shifts: Morning, Evening, Night
-- 3 working days
+`[_, _, _]`
 
-**Variables:** The employee assigned to each shift on each day.
+All three days are initially unassigned.
 
-**Domain:** Employees A, B, and C.
+### Goal State
 
-**Constraints:**
-- Each shift must have one employee.
-- Each employee works one shift per day.
-- An employee cannot work the same shift on two consecutive days.
+A complete schedule containing each employee exactly once, such as:
 
-**Objective Function:** Create a valid rotating schedule that satisfies all constraints.
+`[A, B, C]`
 
-**Search Space (Landscape):** Each state represents a partial work schedule. New states are created by assigning employees to shifts for the next day.
+### Search Tree Visualization
 
-### Algorithm
+The search tree begins with an empty schedule.
 
-BFS explores possible daily assignments and keeps only schedules that satisfy the constraints.
+**Level 0 – Initial State**
+
+No employees have been assigned.
+
+`[_, _, _]`
+
+**Level 1 – First Assignment**
+
+The first day can be assigned to employee A, B, or C.
+
+- `[A, _, _]`
+- `[B, _, _]`
+- `[C, _, _]`
+
+**Level 2 – Second Assignment**
+
+For the second day, only employees who have not yet been assigned can be selected.
+
+For example, if employee A is assigned to the first day, the second day can be assigned to either B or C.
+
+This produces:
+
+- `[A, B, _]`
+- `[A, C, _]`
+
+The same process is repeated for the other branches.
+
+**Level 3 – Final Assignment**
+
+The remaining employee is assigned to the third day.
+
+At this level, all schedules are complete and satisfy the constraints.
+
+[View Workforce Scheduling Search Tree](3.pdf)
 
 ### Results
 
-- Employees: **3**
-- Days: **3**
-- Shifts per day: **3**
-- Generated nodes: **43**
+The search tree produces six valid schedules:
 
-## How to Run
+| Schedule | Day 1 | Day 2 | Day 3 |
+|---|---|---|---|
+| 1 | A | B | C |
+| 2 | A | C | B |
+| 3 | B | A | C |
+| 4 | B | C | A |
+| 5 | C | A | B |
+| 6 | C | B | A |
 
-Run the 8-Puzzle search tree:
+The number of possible schedules is:
 
-```bash
-py eight_puzzle.py --depth 2
-```
+`3 × 2 × 1 = 6`
 
-Run Missionaries and Cannibals:
+The complete search tree contains:
 
-```bash
-py missionaries_cannibals.py
-```
+- Level 0: **1 initial state**
+- Level 1: **3 states**
+- Level 2: **6 states**
+- Level 3: **6 goal states**
+- Total: **16 nodes**
 
-Run Rotating Workforce Scheduling:
+The diagram demonstrates how each assignment reduces the number of available employees until a complete schedule is created.
 
-```bash
-py workforce_scheduling.py --days 3
-```
+---
 
-Run the automated tests:
+## 4. Search Tree Construction
 
-```bash
-py -m unittest -v test_search_trees.py
-```
+For all three problems, the search process follows the same general principles:
 
-All **3 automated tests passed**.
+1. Define the initial state.
+2. Identify the possible actions.
+3. Generate successor states.
+4. Check whether the generated states satisfy the problem constraints.
+5. Avoid unnecessary repeated exploration.
+6. Continue until a goal state is reached.
 
-## Conclusion
+The diagrams illustrate these principles using three different types of problems: tile movement, river crossing, and employee assignment.
 
-BFS was used to build search trees for three different problems.
+---
 
-The results show how BFS explores possible states while checking constraints and avoiding repeated states.
+## 5. Conclusion
 
-All three implementations were executed and tested successfully.
+In this assignment, search trees were constructed for the 8-Puzzle, Missionaries and Cannibals, and Rotating Workforce Scheduling problems.
+
+The 8-Puzzle demonstrates how moving an empty space creates new puzzle configurations and how the goal can be reached in two moves.
+
+Missionaries and Cannibals demonstrates how constraints affect the available actions and how a safe solution can be achieved in 11 crossings.
+
+Rotating Workforce Scheduling demonstrates how a schedule can be constructed through a sequence of assignments, producing six valid schedules for three employees and three working days.
+
+These examples show how search trees represent states, decisions, and transitions, and how systematic exploration can be used to find valid solutions.
