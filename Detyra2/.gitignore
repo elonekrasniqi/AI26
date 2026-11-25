@@ -1,7 +1,24 @@
+# Python cache
 __pycache__/
 *.py[cod]
-.venv/
 .pytest_cache/
-.vscode/
+
+# Virtual environment
+.venv/
 .env
-results/
+
+# IDE settings
+.vscode/
+
+# Archives
+*.zip
+
+# Temporary experimental results
+/easy_*.json
+/adaptive_results.json
+/uniform_results.json
+/neuro_results.json
+
+# Keep selected results
+!04_Torso_Decompositions/results/
+!04_Torso_Decompositions/results/*.json
