@@ -22,3 +22,6 @@ __pycache__/
 # Keep selected results
 !04_Torso_Decompositions/results/
 !04_Torso_Decompositions/results/*.json
+
+/hill_results.json
+/seating.cnf
