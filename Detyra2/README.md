@@ -147,6 +147,22 @@ The best independent run improved hypervolume by 1,670 (approximately 0.255%) ov
 
 The best recorded full-order width is **19**, with threshold **0**. Attempts to reach width 18 were unsuccessful; optimality has not been established. The archived results are historical V5/V8 experiments, while the repository contains a later cooperative-search implementation.
 
+### Experimental Results Across All Graph Instances
+
+The hybrid metaheuristic algorithm was evaluated on all three official graph instances using a nominal time budget of 180 seconds, seed 123, and no warm start.
+
+| Instance | Vertices | Hypervolume | Width at Threshold 0 |
+|---|---:|---:|---:|
+| Easy | 1,357 | 656,622 | 19 |
+| Medium | 1,399 | 358,337 | 270 |
+| Hard | 2,426 | 126,471 | 499 |
+
+The results demonstrate that the algorithm can process all three graph instances and generate non-dominated solutions. As graph complexity increases, fewer search iterations can be performed within the allocated time budget.
+
+The Medium instance completed 1,758 iterations, while the Hard instance completed 643 iterations. The effectiveness of individual search operators varied depending on the graph structure.
+
+The reported hypervolume values were calculated locally and have not been independently validated using the official ESA evaluator. Actual execution times for Medium and Hard were approximately 181.01 and 184.70 seconds, respectively.
+
 ### Execution
 
 ```powershell
