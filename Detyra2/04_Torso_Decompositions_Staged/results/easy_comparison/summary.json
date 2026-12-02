@@ -1,0 +1,128 @@
+[
+  {
+    "hypervolume": 653154,
+    "normalized_hypervolume": 0.9607226225515072,
+    "upper_bound": 1.0,
+    "gap_to_upper_bound": 0.0392773774484928,
+    "reference": [
+      501,
+      1357
+    ],
+    "archive_size": 21,
+    "mode": "hill",
+    "seed": 123,
+    "seconds": 180.00152000000026,
+    "steps": 36535,
+    "accepted": 6,
+    "baseline_normalized": 0.9603872579086484,
+    "improvement": 0.0003353646428587709
+  },
+  {
+    "hypervolume": 653166,
+    "normalized_hypervolume": 0.9607402733221839,
+    "upper_bound": 1.0,
+    "gap_to_upper_bound": 0.039259726677816076,
+    "reference": [
+      501,
+      1357
+    ],
+    "archive_size": 21,
+    "mode": "restarts",
+    "seed": 123,
+    "seconds": 180.00080679999974,
+    "steps": 37822,
+    "accepted": 536,
+    "baseline_normalized": 0.9603872579086484,
+    "improvement": 0.0003530154135354957
+  },
+  {
+    "hypervolume": 653423,
+    "normalized_hypervolume": 0.9611182939941781,
+    "upper_bound": 1.0,
+    "gap_to_upper_bound": 0.03888170600582186,
+    "reference": [
+      501,
+      1357
+    ],
+    "archive_size": 21,
+    "mode": "vns",
+    "seed": 123,
+    "seconds": 180.00212909999982,
+    "steps": 41177,
+    "accepted": 11,
+    "baseline_normalized": 0.9603872579086484,
+    "improvement": 0.0007310360855297127
+  },
+  {
+    "hypervolume": 654531,
+    "normalized_hypervolume": 0.9627480484866671,
+    "upper_bound": 1.0,
+    "gap_to_upper_bound": 0.03725195151333294,
+    "reference": [
+      501,
+      1357
+    ],
+    "archive_size": 20,
+    "mode": "grasp",
+    "seed": 123,
+    "seconds": 180.00171800000044,
+    "steps": 39204,
+    "accepted": 1021,
+    "baseline_normalized": 0.9603872579086484,
+    "improvement": 0.0023607905780186345
+  },
+  {
+    "hypervolume": 654737,
+    "normalized_hypervolume": 0.963051053383285,
+    "upper_bound": 1.0,
+    "gap_to_upper_bound": 0.036948946616714995,
+    "reference": [
+      501,
+      1357
+    ],
+    "archive_size": 20,
+    "mode": "evolutionary",
+    "seed": 123,
+    "seconds": 180.01174820000006,
+    "steps": 29501,
+    "accepted": 20831,
+    "baseline_normalized": 0.9603872579086484,
+    "improvement": 0.0026637954746365766
+  },
+  {
+    "hypervolume": 655467,
+    "normalized_hypervolume": 0.9641248085994555,
+    "upper_bound": 1.0,
+    "gap_to_upper_bound": 0.035875191400544515,
+    "reference": [
+      501,
+      1357
+    ],
+    "archive_size": 20,
+    "mode": "neuro",
+    "seed": 123,
+    "seconds": 180.18340249999983,
+    "steps": 26282,
+    "accepted": 262,
+    "baseline_normalized": 0.9603872579086484,
+    "improvement": 0.0037375506908070566
+  },
+  {
+    "hypervolume": 654961,
+    "normalized_hypervolume": 0.9633805344359181,
+    "upper_bound": 1.0,
+    "gap_to_upper_bound": 0.03661946556408191,
+    "reference": [
+      501,
+      1357
+    ],
+    "archive_size": 20,
+    "mode": "hybrid",
+    "seed": 123,
+    "seconds": 180.09496379999973,
+    "steps": 23154,
+    "accepted": 627,
+    "baseline_normalized": 0.9603872579086484,
+    "improvement": 0.0029932765272696615
+  }
+]

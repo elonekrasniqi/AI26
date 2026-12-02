@@ -1,0 +1,82 @@
+{
+  "reference": [
+    501,
+    2426
+  ],
+  "treewidth_lower_bound": 499,
+  "upper_bound_raw": 1088750,
+  "rows": [
+    {
+      "mode": "hill",
+      "archive_size": 500,
+      "selected_size": 20,
+      "hypervolume": 144202,
+      "normalized_hypervolume": 0.11864317531466334,
+      "graph_upper_bound": 0.8957764602698971,
+      "gap_to_graph_upper_bound": 0.7771332849552338
+    },
+    {
+      "mode": "restarts",
+      "archive_size": 500,
+      "selected_size": 20,
+      "hypervolume": 144238,
+      "normalized_hypervolume": 0.11867279455927386,
+      "graph_upper_bound": 0.8957764602698971,
+      "gap_to_graph_upper_bound": 0.7771036657106233
+    },
+    {
+      "mode": "vns",
+      "archive_size": 500,
+      "selected_size": 20,
+      "hypervolume": 156758,
+      "normalized_hypervolume": 0.12897370962938098,
+      "graph_upper_bound": 0.8957764602698971,
+      "gap_to_graph_upper_bound": 0.7668027506405162
+    },
+    {
+      "mode": "grasp",
+      "archive_size": 500,
+      "selected_size": 20,
+      "hypervolume": 135036,
+      "normalized_hypervolume": 0.11110178653410409,
+      "graph_upper_bound": 0.8957764602698971,
+      "gap_to_graph_upper_bound": 0.784674673735793
+    },
+    {
+      "mode": "evolutionary",
+      "archive_size": 500,
+      "selected_size": 20,
+      "hypervolume": 142043,
+      "normalized_hypervolume": 0.11686684339482617,
+      "graph_upper_bound": 0.8957764602698971,
+      "gap_to_graph_upper_bound": 0.778909616875071
+    },
+    {
+      "mode": "neuro",
+      "archive_size": 500,
+      "selected_size": 20,
+      "hypervolume": 130182,
+      "normalized_hypervolume": 0.10710812505245075,
+      "graph_upper_bound": 0.8957764602698971,
+      "gap_to_graph_upper_bound": 0.7886683352174464
+    },
+    {
+      "mode": "hybrid",
+      "archive_size": 500,
+      "selected_size": 20,
+      "hypervolume": 129459,
+      "normalized_hypervolume": 0.1065132718898559,
+      "graph_upper_bound": 0.8957764602698971,
+      "gap_to_graph_upper_bound": 0.7892631883800413
+    },
+    {
+      "mode": "combined",
+      "archive_size": 45,
+      "selected_size": 20,
+      "hypervolume": 159672,
+      "normalized_hypervolume": 0.13137122292924455,
+      "graph_upper_bound": 0.8957764602698971,
+      "gap_to_graph_upper_bound": 0.7644052373406526
+    }
+  ]
+}

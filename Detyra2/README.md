@@ -2,19 +2,6 @@
 
 **Course:** Artificial Intelligence  
 
-## Overview
-
-This assignment explores informed search, Boolean satisfiability (SAT), constraint satisfaction (CSP), and metaheuristic local search through four Python implementations.
-
-## Installation
-
-Run the following commands from the `Detyra2` directory. On Windows, use the Python launcher `py`; on other platforms, replace it with `python` if necessary.
-
-```powershell
-py -m pip install -r requirements.txt
-py -m pytest -q
-```
-
 ## 1. Blocked N-Queens – A* Search
 
 [Problem and benchmark description](https://dtai.cs.kuleuven.be/events/ASP-competition/Benchmarks/BlockedQueens.shtml)
@@ -107,81 +94,196 @@ py 03_Killer_Sudoku/killer_sudoku.py --input 03_Killer_Sudoku/example.json
 
 The included example was solved successfully and returned `Valid: True`.
 
-## 4. Torso Decompositions – Metaheuristic Local Search
+## 4. Torso Decompositions
 
-[ESA SpOC3 challenge](https://optimise.esa.int/challenge/spoc-3-torso-decompositions/About) | [Dataset repository](https://github.com/esa/SpOC3)
+Artificial Intelligence 2026 | Python implementation of multi-objective metaheuristic search
 
-### Problem representation
+## 1. Problem description
 
-A solution consists of a permutation of all n vertices followed by a threshold t (0 <= t < n). During elimination, the remaining neighbors of each eliminated vertex are connected to form a clique (fill-in edges). The suffix starting at position t defines the torso objective. Width is the maximum elimination degree in that suffix, and torso size is n - t. Both width and threshold are minimized.
+This project addresses the [ESA SpOC 3 Torso Decompositions challenge](https://optimise.esa.int/challenge/spoc-3-torso-decompositions/About). The goal is to find elimination orders that retain a large torso while minimizing its width. The combinatorial search space is large, and the problem includes treewidth minimization as a special case at threshold zero. Consequently, heuristic methods are used rather than exhaustive enumeration.
 
-### Search approach
+### Input and decision vector
 
-The implementation starts with greedy minimum-degree and minimum-fill-based orderings, then improves them through hill-climbing-style local search with adaptive and neural-guided selection. It maintains a Pareto archive of nondominated width/threshold pairs. For each ordering, suffix maxima allow the search to evaluate relevant thresholds without repeating graph elimination.
+The input is an undirected graph represented by a zero-based edge list. Each line contains two vertex identifiers. Adjacency sets represent neighbors, and integer bitsets accelerate elimination operations.
 
-| Operator | Purpose |
+For a graph with `n` vertices, a decision vector contains `n + 1` integers:
+
+```text
+[v0, v1, ..., v(n-1), t]
+```
+
+The first `n` entries form a permutation of all vertices. The final entry is the threshold `t`, where `0 <= t < n`. The first `t` vertices form the eliminated prefix, and the remaining `n - t` vertices form the torso.
+
+When eliminating a vertex, all its remaining neighbors are connected to each other before the vertex is removed. These additional edges are called fill-in edges. For example, eliminating a vertex connected to A, B and C makes A, B and C a clique. Different elimination orders produce different fill-in patterns and widths.
+
+### Objectives
+
+- Maximize torso size: `size = n - t` (equivalently, minimize `t`).
+- Minimize width: `width = max(d[t:])`, where `d[i]` is the remaining degree of the vertex eliminated at position `i`.
+
+The local evaluator rejects orders whose elimination degree exceeds 500. This cutoff follows the challenge interpretation used by the implementation; official evaluator equivalence has not yet been established.
+
+The two objectives conflict: retaining more vertices may require accepting a larger width. A solution dominates another if it is no worse in both objectives and strictly better in at least one. Nondominated solutions form a Pareto front.
+
+## 2. Initial solution and search operators
+
+The initial solution is constructed using Greedy Minimum Degree. At each step, a remaining vertex with minimum current degree is eliminated, its neighbors are connected, and the degrees are updated using a priority queue. The resulting permutation is evaluated at every threshold through suffix maxima; only nondominated breakpoints are retained.
+
+Three basic permutation operators are used:
+
+| Operator | Description |
 |---|---|
-| Swap | Exchange two vertices. |
-| Insert | Move a vertex to another position. |
-| Reverse | Reverse a segment of the ordering. |
-| Greedy restart | Construct a new greedy ordering. |
-| Bottleneck | Target expensive eliminations. |
-| Perturb | Apply multiple moves to diversify the search. |
-| Rebuild | Reconstruct a segment using graph-aware scoring. |
+| Swap | Exchange two vertices in the elimination order. |
+| Insert | Remove a vertex and insert it at another position. |
+| Reverse | Reverse a contiguous segment of the permutation. |
 
-The current implementation supports uniform, adaptive, neuro and hybrid modes. Adaptive selection balances exploration with observed improvement rewards. Neural policies use small networks with mutated weights to guide operator or vertex selection; this is experimental neuroevolution rather than supervised learning. Hybrid mode combines adaptive operator selection, neural vertex scoring, bitset graph operations, cached elimination checkpoints and cooperative search trajectories sharing a Pareto archive. These trajectories are interleaved, not parallel CPU processes.
+Additional operators in the advanced search include randomized greedy restarts, bottleneck relocation, multiple insertion perturbations and graph-aware segment rebuilding. All preserve the permutation structure. Thresholds are evaluated from the elimination profile rather than mutated independently.
 
-Warm starts reuse previously saved solutions. A separate target-constrained search attempts to reduce full-order width, and a minor-min-width routine estimates a lower bound.
+## 3. Optimization methods
 
-### Experimental results – Easy graph
+The implementation progresses from simple local search to more advanced methods.
 
-The following values are taken from the saved JSON results, using the local hypervolume reference point (501, 1357). Higher hypervolume is better.
+| Method | Implementation |
+|---|---|
+| Hill Climbing (`hill`) | Accepts a candidate as the current order when its single-order hypervolume improves. |
+| Hill Climbing with Random Restarts (`restarts`) | Restarts from a randomized greedy order after 80 unsuccessful iterations. |
+| Variable Neighborhood Search (`vns`) | Cycles through swap, insert and reverse neighborhoods and applies stronger perturbations during stagnation. |
+| GRASP-style search (`grasp`) | Combines randomized greedy construction with local improvement, restarting after 40 unsuccessful iterations. |
+| Evolutionary Algorithm (`evolutionary`) | Maintains up to 12 orders, uses tournament-style parent selection, permutation-preserving crossover, mutation and elitist survivor selection. |
+| Neuroevolution (`neuro`) | Evolves small neural policies that guide operator selection and vertex-position priorities. |
+| Hybrid (`hybrid`) | Combines adaptive operator selection, evolved node priorities, graph-aware operators and cooperative search trajectories sharing an archive. |
 
-| Experiment | Hypervolume | Run budget |
-|---|---:|---|
-| Adaptive V5 | 654,952 | 180 s |
-| Hybrid V8, seed 123 | 656,622 | 180 s, independent run |
-| Hybrid V8, warm start | 658,643 | 180 s additional search |
+GRASP and VNS are simplified implementations of their respective metaheuristic principles. The internal Pareto archive can retain useful candidates even when they are not accepted as the current search state.
 
-The best independent run improved hypervolume by 1,670 (approximately 0.255%) over the saved adaptive V5 run. The warm-start result is not directly comparable under a single 180-second budget because it uses previous search effort.
+### Search landscape and neuroevolution
 
-The best recorded full-order width is **19**, with threshold **0**. Attempts to reach width 18 were unsuccessful; optimality has not been established. The archived results are historical V5/V8 experiments, while the repository contains a later cooperative-search implementation.
+The search landscape consists of elimination permutations and their objective values. Local operators explore neighboring permutations. Restarts and larger perturbations help escape local optima. Evolutionary search explores combinations of multiple candidate orders.
 
-### Experimental Results Across All Graph Instances
+Neuroevolution evolves neural network weights through mutation and reward-based selection instead of backpropagation. The operator policy uses stagnation and target-width information; a second policy uses graph and elimination features such as original degree, current elimination degree, position and target-width status. Hidden units use `tanh`. The reward is based on improvement of the Pareto archive hypervolume. The hybrid method additionally uses adaptive operator rewards and sequential cooperative trajectories. No external machine-learning framework is required.
 
-The hybrid metaheuristic algorithm was evaluated on all three official graph instances using a nominal time budget of 180 seconds, seed 123, and no warm start.
+## 4. Evaluation
 
-| Instance | Vertices | Hypervolume | Width at Threshold 0 |
+### Hypervolume and score
+
+The objective pair is `(width, t)`, with both coordinates minimized. The local reference point is `(501, n)`. Hypervolume is the union of rectangles between nondominated objective points and this reference point, not an average of decision vectors.
+
+For nondominated points sorted by increasing width, with decreasing thresholds, the area is calculated as:
+
+```text
+HV = sum((501 - width_i) * (previous_threshold - threshold_i))
+```
+
+The initial previous threshold is `n`.
+
+```text
+Normalized score = HV / (501 * n)
+```
+
+Higher scores are better. The internal archive may contain hundreds of points, but the final report and submission select at most 20 points by repeatedly removing the point with the smallest exclusive hypervolume contribution. This is a greedy selection procedure, not a proof of optimal subset selection.
+
+### Graph-specific upper bound
+
+The verification script computes graph degeneracy `k`, a lower bound on treewidth. For any threshold `t`, treewidth is at most `t + width`, so `width >= max(0, k - t)`. For a connected graph, a torso with more than one vertex also has width at least one.
+
+The verifier constructs an optimistic objective envelope using these bounds and computes its normalized hypervolume. This is a conservative upper bound, potentially much larger than the best achievable score with 20 vectors.
+
+```text
+Delta = graph-specific upper bound - normalized score
+```
+
+A smaller delta indicates a smaller gap to this bound, but does not prove proximity to the true optimum.
+
+## 5. Experimental setup
+
+- Instances: `easy.gr` (1,357 vertices), `medium.gr` (1,399 vertices), `hard.gr` (2,426 vertices).
+- Random seed: 123.
+- Nominal time budget: 180 seconds per individual method and instance.
+- Each method starts independently; no warm start from another method is used.
+- Implementation: Python standard library only.
+- A preliminary 10-second Easy experiment was also performed.
+- Combined merges the selected fronts of the seven methods and selects up to 20 solutions. Its total search budget is approximately 21 minutes per instance, not three minutes.
+
+## 6. Experimental results
+
+### Hypervolume (180 seconds per method)
+
+| Method | Easy | Medium | Hard |
 |---|---:|---:|---:|
-| Easy | 1,357 | 656,622 | 19 |
-| Medium | 1,399 | 358,337 | 270 |
-| Hard | 2,426 | 126,471 | 499 |
+| Hill Climbing | 653,154 | 341,708 | 144,202 |
+| Random Restarts | 653,166 | 362,528 | 144,238 |
+| VNS | 653,423 | 342,908 | **156,758** |
+| GRASP | 654,531 | **367,877** | 135,036 |
+| Evolutionary | 654,737 | 363,171 | 142,043 |
+| Neuroevolution | **655,467** | 360,217 | 130,182 |
+| Hybrid | 654,961 | 364,153 | 129,459 |
+| Combined | 655,471 | 368,289 | 159,672 |
 
-The results demonstrate that the algorithm can process all three graph instances and generate non-dominated solutions. As graph complexity increases, fewer search iterations can be performed within the allocated time budget.
+### Normalized hypervolume
 
-The Medium instance completed 1,758 iterations, while the Hard instance completed 643 iterations. The effectiveness of individual search operators varied depending on the graph structure.
+| Method | Easy | Medium | Hard |
+|---|---:|---:|---:|
+| Greedy baseline | 0.960387 | 0.486427 | 0.101196 |
+| Hill Climbing | 0.960723 | 0.487528 | 0.118643 |
+| Random Restarts | 0.960740 | 0.517233 | 0.118673 |
+| VNS | 0.961118 | 0.489240 | **0.128974** |
+| GRASP | 0.962748 | **0.524864** | 0.111102 |
+| Evolutionary | 0.963051 | 0.518150 | 0.116867 |
+| Neuroevolution | **0.964125** | 0.513936 | 0.107108 |
+| Hybrid | 0.963381 | 0.519551 | 0.106513 |
+| Combined | 0.964131 | 0.525452 | 0.131371 |
 
-The reported hypervolume values were calculated locally and have not been independently validated using the official ESA evaluator. Actual execution times for Medium and Hard were approximately 181.01 and 184.70 seconds, respectively.
+### Best individual methods versus Hill Climbing
 
-### Execution
+| Instance | Best method | HV gain | Relative improvement |
+|---|---|---:|---:|
+| Easy | Neuroevolution | 2,313 | 0.35% |
+| Medium | GRASP | 26,169 | 7.66% |
+| Hard | VNS | 12,556 | 8.71% |
+
+### Upper bound and delta (combined solutions)
+
+| Metric | Easy | Medium | Hard |
+|---|---:|---:|---:|
+| Hypervolume | 655,471 | 368,289 | 159,672 |
+| Normalized score | 0.964131 | 0.525452 | 0.131371 |
+| Graph-specific upper bound | 0.998004 | 0.997002 | 0.895776 |
+| Delta | 0.033873 | 0.471550 | 0.764405 |
+| Selected decision vectors | 20 | 20 | 20 |
+
+The results show that the best search strategy depends on the graph. Neuroevolution performs best on Easy, GRASP on Medium and VNS on Hard under the tested conditions. On Hard, GRASP, evolutionary, neuroevolution and hybrid search perform worse than basic Hill Climbing, despite improving on the greedy baseline. More complex methods are therefore not automatically better.
+
+`experiment.py` runs the comparisons; `hill_climbing.py` contains the optimized elimination evaluator and advanced search; `local_search.py` contains graph loading and baseline utilities; `recheck_results.py` validates saved results without rerunning optimization.
+
+## 7. Running the experiments
+
+Run the following commands from the Task 4 directory. No additional Python packages are required. On systems without the Windows `py` launcher, use `python` instead.
 
 ```powershell
-py 04_Torso_Decompositions/hill_climbing.py --graph 04_Torso_Decompositions/data/easy.gr --seconds 180 --mode hybrid --seed 123 --output hill_results.json
+py experiment.py --graph data/easy.gr --problem small-graph --seconds 10 --output results/easy_test
+py experiment.py --graph data/easy.gr --problem small-graph --seconds 180 --output results/easy_comparison
+py experiment.py --graph data/medium.gr --problem medium-graph --seconds 180 --output results/medium_comparison
+py experiment.py --graph data/hard.gr --problem large-graph --seconds 180 --output results/hard_comparison
 ```
 
-Warm-start example:
+To run only one method, for example VNS:
 
 ```powershell
-py 04_Torso_Decompositions/hill_climbing.py --graph 04_Torso_Decompositions/data/easy.gr --seconds 180 --mode hybrid --warm-start 04_Torso_Decompositions/results/easy_hybrid_seed123_v8.json --output hill_results.json
+py experiment.py --graph data/hard.gr --problem large-graph --seconds 180 --mode vns --output results/hard_vns
 ```
 
-Targeted width optimization:
+Each full comparison writes individual method JSON files, `combined.json`, `summary.json` and `submission.json`. The submission contains the selected decision vectors and challenge/problem identifiers.
+
+## 8. Result verification
 
 ```powershell
-py 04_Torso_Decompositions/treewidth_search.py --graph 04_Torso_Decompositions/data/easy.gr --seconds 180 --target 18 --warm-start 04_Torso_Decompositions/results/easy_width18_v2.json --output easy_width18_new.json
+py recheck_results.py --graph data/easy.gr --results results/easy_comparison
+py recheck_results.py --graph data/medium.gr --results results/medium_comparison
+py recheck_results.py --graph data/hard.gr --results results/hard_comparison
 ```
 
-The solver exports a JSON report and a submission-format JSON file. The `data/` directory contains easy, medium and hard graphs; the reported experiments concern the easy graph only.
+The verifier checks permutations, threshold ranges, recomputed objective values, hypervolume, the maximum of 20 selected vectors and consistency between the combined front and submission. It produces `verified_summary.json` in each comparison directory.
+
+All three full comparison runs passed the local verification, with 20 selected vectors for every individual method and combined result. The reported hypervolumes were reproduced.
 
 ## Repository structure
 

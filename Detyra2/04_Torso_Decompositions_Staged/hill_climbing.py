@@ -216,7 +216,7 @@ def search(graph,seconds=180,seed=42,mode='adaptive',max_steps=None,warm_start=N
             p=rng.choice(list(front)); current=rng.choice(list(elite)) if mode=='hybrid' and elite and rng.random()<.15 else front[p]; pts=evaluate(current); target=max(0,p[0]-(1 if p[1]==0 else 0)); stagnant=0
     full=sorted(front); selected=full[:]
     while len(selected)>20:
-        total=hv(selected,n); selected.remove(min(selected,key=lambda p:total-hv([q for q in selected if q!=p],n)))
+        i=min(range(len(selected)),key=lambda i: ((501 if i==len(selected)-1 else selected[i+1][0])-selected[i][0])*((n if i==0 else selected[i-1][1])-selected[i][1])); selected.pop(i)
     names=OPS
     return {'front':[{'fitness':p,'decision_vector':list(front[p])+[p[1]]} for p in selected], 'full_front':full,'hypervolume':hv(selected,n),'reference':[501,n],'history':history,'attempts':dict(zip(names,counts)),'accepted':dict(zip(names,wins)),'steps':steps,'seconds':time.perf_counter()-start,'mode':mode,'warm_start':bool(warm_start),'worker_steps':worker_steps,'worker_gain':worker_gain}
 
